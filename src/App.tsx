@@ -1,11 +1,8 @@
 import { useState } from 'react'
 import './App.css'
-import { Box, Button, Grid, GridItem, FileUpload, Image, Slider, Stack} from "@chakra-ui/react"
+import { Button, Grid, GridItem, FileUpload, Image, Box} from "@chakra-ui/react"
 import { HiUpload } from "react-icons/hi";
 import { Provider } from './components/ui/provider'
-import { FeatureViewer } from './components/FeatureViewer'
-import { SelectModelVariant } from './components/SelectModelVariant';
-
 function App() {
 
   // select image and mask for forward pass
@@ -55,27 +52,31 @@ function App() {
     <>
     <Provider>
     {/* start grid for UI elements */}
-    <Grid templateRows="repeat(8, 1fr)" templateColumns="repeat(4, 1fr)" gap={10}>
+    <Grid gapY={0} height="100vh" width={"100vw"} templateRows="repeat(5, 1fr)" templateColumns="repeat(4, 1fr)" gap={10}>
 
-    <GridItem rowSpan={1} colSpan={4}> 
+    <GridItem rowStart={1} rowEnd={1} colStart={1} colEnd={4}> 
       <h1>Inspect ResNet50 Features</h1>
     </GridItem>
 
-    <GridItem rowSpan={3} colSpan={1}>
+    <GridItem colStart={1} colEnd={1} rowStart={2} rowEnd={4}>
+
+      <h3>Upload two files for forward pass: <br/> Image (1) and Mask (2)</h3>
 
       {/* File upload component for image and mask upload */}
       <FileUpload.Root maxFiles={2} accept={["image/png/jpg"]}>
         <FileUpload.HiddenInput onChange={(e) => handleImageUpload(e)}/>
           <FileUpload.Trigger asChild>
-            <Button  background={"gray.200"} variant="outline" size="md">
-              <HiUpload /> Upload Image for Forward Pass
+            <Button marginLeft={"10vw"} marginRight={"10vw"} background={"gray.200"} variant="outline" size="md">
+              <HiUpload /> Upload Files
             </Button>
           </FileUpload.Trigger>
         <FileUpload.List />
       </FileUpload.Root>
 
       <Image 
-        margin={"100px"}
+        marginLeft={"9vw"} 
+        marginRight={"10vw"}
+        marginTop={"10px"}
         boxSize="200px"
         objectFit="cover"
         src={image ? URL.createObjectURL(image) : undefined}
@@ -83,34 +84,35 @@ function App() {
         border={"1px solid black"}
       />
 
-      <Button marginTop={"100px"} background={"green.400"} color={"white"} variant="solid" size="md" onClick={() => handleImageForwardPass(image, mask,currentLayer)}> 
-        Forward Pass
-      </Button>
+      <h2>CNN layer {currentLayer}:</h2>
+
+      <Box marginLeft={"2vw"} marginTop={"10px"}  justifyContent={"center"}>
+
+        <Button margin={"10px"} width="100px" background={"blue.400"} color={"white"} variant="solid" size="sm" onClick={() => currentLayer == 0 ? 0 : setCurrentLayer(currentLayer - 1)}>
+          Previous
+        </Button>
+
+        <Button margin={"10px"} width="100px" background={"blue.400"} color={"white"} variant="solid" size="sm" onClick={() => currentLayer == nr_layers ? nr_layers :setCurrentLayer(currentLayer + 1)}>
+          Next
+        </Button>
+
+        <Button margin={"10px"} background={"green.400"} color={"white"} variant="solid" size="md" onClick={() => handleImageForwardPass(image, mask,currentLayer)}> 
+          Forward Pass
+        </Button>
+
+      </Box>
+
 
     </GridItem>
 
-    <GridItem rowSpan={2} colSpan={3}>
+    <GridItem colStart={2} colSpan={3} rowStart={2} rowEnd={8}>
       <Image
         boxSize="500px"
         objectFit="cover"
         src={featureMaps ? URL.createObjectURL(featureMaps) : undefined}
-        alt="Current Feature Map"
+        alt="Feature Map"
         border={"1px solid black"}
       />
-    </GridItem>
-    
-    <GridItem rowSpan={2} colSpan={2}>
-
-      <h2>Step through CNN layers:</h2>
-
-      <Button margin={"10px"} background={"blue.400"} color={"white"} variant="solid" size="sm" onClick={() => currentLayer == 0 ? 0 : setCurrentLayer(currentLayer - 1)}>
-        Step Layer Backward
-      </Button>
-
-      <Button margin={"10px"} background={"blue.400"} color={"white"} variant="solid" size="sm" onClick={() => currentLayer == nr_layers ? nr_layers :setCurrentLayer(currentLayer + 1)}>
-        Step Layer Forward
-      </Button>
-
     </GridItem>
     
     </Grid>
